@@ -6,6 +6,10 @@
     {
       "source": "/fullaccesstopage",
       "destination": "/index.html"
+    },
+    {
+      "source": "/administrator",
+      "destination": "/administrator.html"
     }
   ],
   "functions": {
@@ -16,7 +20,11 @@
   "crons": [
     {
       "path": "/api/refresh",
-      "schedule": "0 5 * * *"
+      "schedule": "0 8 * * *"
+    },
+    {
+      "path": "/api/refresh",
+      "schedule": "0 13 * * *"
     }
   ],
   "headers": [
