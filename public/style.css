@@ -588,3 +588,39 @@ body.promo-open { overflow: hidden; }
 @media print { .promo { display: none !important; } }.oct-avg-top { margin: 0 0 10px; }
 .oct-note { margin: 8px 0 0; }
 .oct-avg[hidden] { display: none; }
+
+/* ---------- layouts chosen on /administrator (layout.js sets data-layout and data-hide) ---------- */
+@media (min-width: 1181px) {
+  [data-layout="mirrored"] .layout { grid-template-columns: 320px minmax(0, 1fr); }
+  [data-layout="mirrored"] .col-side { order: -1; }
+  [data-layout="single"] .layout { grid-template-columns: minmax(0, 1fr); }
+  [data-layout="single"] .wrap { max-width: 1080px; }
+  [data-layout="single"] .col-side { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); align-items: start; }
+  [data-layout="single"] .col-side .oct { grid-column: 1 / -1; }
+}
+[data-layout="compact"] .intro { display: none; }
+[data-layout="compact"] .layout { margin-top: 10px; }
+[data-layout="compact"] :is(.layout, .col-main, .col-side, .calc-row) { gap: 10px; }
+[data-layout="compact"] .panel { padding: 12px 14px; }
+[data-layout="compact"] .panel-head { margin-bottom: 8px; }
+[data-layout="compact"] :is(.fuel, .tile) { padding: 10px; }
+[data-layout="compact"] .top-in { padding-top: 10px; padding-bottom: 10px; }
+[data-layout="compact"] .grid :is(th, td) { padding-top: 5px; padding-bottom: 5px; }
+
+[data-hide~="closing"] #closeCalc, [data-hide~="trend"] #trendCard, [data-hide~="updates"] #updatesCard,
+[data-hide~="actions"] #actionsCard, [data-hide~="average"] :is(#octCalc, #reportBtn),
+[data-hide~="history"] :is(#history, #updatesCard > .link), [data-hide~="about"] #about { display: none; }
+/* every card of the side column is hidden → the main column takes the whole width */
+[data-hide~="trend"][data-hide~="updates"][data-hide~="actions"][data-hide~="average"] .col-side { display: none; }
+[data-hide~="trend"][data-hide~="updates"][data-hide~="actions"][data-hide~="average"] .layout { grid-template-columns: minmax(0, 1fr); }
+
+/* ---------- maintenance ---------- */
+.maint { position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center; padding: 20px; color: #fff; text-align: center;
+  background: var(--navy) url("/hero.svg") center / cover no-repeat; }
+.maint-card { max-width: 460px; }
+.maint-card svg { width: 46px; height: 46px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; }
+.maint-card h1 { font-size: 28px; margin: 12px 0 8px; }
+.maint-card p { font-size: 16px; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }
+.in-maintenance body { overflow: hidden; }
+.in-maintenance body > :not(.maint) { display: none !important; }
+.maint-note { display: block; padding: 9px 16px; background: #8a4b00; color: #fff; text-align: center; font-weight: 600; }

@@ -22,3 +22,10 @@ CREATE TABLE IF NOT EXISTS fuel_sync (
   checked_at TIMESTAMPTZ NOT NULL,
   price_date DATE
 );
+
+-- maintenance mode and page layout, changed on /administrator
+CREATE TABLE IF NOT EXISTS site_settings (
+  key        TEXT PRIMARY KEY,
+  value      JSONB NOT NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);

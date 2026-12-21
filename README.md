@@ -67,15 +67,23 @@ Tables are created automatically on first request.
 
 ## How prices stay current
 
-- Every page load re-reads the IPT page if the saved prices are older than 30 minutes (the server
-  fetches it; browsers never do). Each new table is stored under its own date in `fuel_price_history`.
-- **Update from IPT** button = read it now (max once a minute).
-- Vercel also runs `/api/refresh` once a day (cron, free-plan limit). Docker re-reads every 30 min.
-- If IPT is unreachable the last saved prices are used and the badge says **Saved** instead of **Live**.
-- History before today is seeded in `lib/history.js` (Jun 29 → Nov 24, 2026) and, further back,
-  in `lib/history-archive.js` (Jan 2018 → Jun 2026: a selection of published Ministry tables, one or
-  more most months, each with its source article). The archive only feeds the history table, chart and
-  Excel export — the allowance maths uses tables from Oct 2026 on, so it never changes a rate.
+- Page loads re-read IPT if the last read is older than 10 minutes. Each table is stored under its own date.
+- IPT only shows its latest table, so tables it replaced are recovered from the search feeds of three news
+  websites (`lib/backfill.js`). If they disagree, the price most of them give is used.
+- Vercel runs `/api/refresh` twice a day, 08:00 and 13:00 UTC, after the morning table is published.
+- **A database is required on Vercel** (Storage → Neon → connect → redeploy). Without it, prices read from IPT are
+  forgotten whenever the server restarts. `/api/health` must say `"database":"configured"`.
+- Built-in history: `lib/history.js` (Jun 29 → Dec 18, 2026) and `lib/history-archive.js` (Jan 2018 → Jun 2026).
+
+## Administrator page
+
+`/administrator`. The password is in **`administrator.config.js`**: edit it, commit, push. Everyone is signed out.
+Keep the GitHub repository private, or set `ADMIN_PASSWORD` in Vercel, which is used instead of the file.
+
+- **Update the website now**: reads IPT and the news websites, adds missing tables, saves, and reports each step.
+- **Add or correct a price table**: typed prices win over IPT for that date.
+- **Maintenance**: visitors see only your message; you can still see the website while signed in.
+- **Page layout**: classic, mirrored, one column or compact, and which sections to show.
 
 ## Files
 
@@ -101,7 +109,7 @@ API: `GET /api/summary?month=2026-10&days=26&employees=1` returns everything the
   Refreshes and new tabs use the same clock: after the 30 seconds the ad shows immediately on every load, in every tab.
   Clearing the browser data gives a fresh 30 seconds. Change the delay with `FIRST_DELAY_MS` at the top of
   `public/promo.js` (and bump the `?v=` number on the script tag in `index.html` so browsers fetch the new file).
-- **Full-access link** (no ad) → currently `https://fuel-transport-lebanon.vercel.app/adminstrator`.
+- **Full-access link** (no ad) → currently `https://fuel-transport-lebanon.vercel.app/fullaccesstopage`.
 
 ### Change the full-access link (do this from time to time)
 

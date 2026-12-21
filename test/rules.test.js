@@ -12,7 +12,7 @@ test("October 2026: every calendar day (Sat & Sun included) carries the price in
   assert.equal(c.mixed, true);
   assert.equal(c.avgDays, 31);
   assert.deepEqual(c.segments.map((s) => [s.tableDate, s.days]), [
-    ["2026-09-30", 1], ["2026-10-02", 4], ["2026-10-06", 3], ["2026-10-09", 4], ["2026-10-13", 3],
+    ["2026-09-29", 1], ["2026-10-02", 4], ["2026-10-06", 3], ["2026-10-09", 4], ["2026-10-13", 3],
     ["2026-10-16", 4], ["2026-10-20", 3], ["2026-10-23", 4], ["2026-10-27", 3], ["2026-10-30", 2]]);
   assert.equal(c.sumQuotes, 85_488_000);
   assert.equal(c.avgQuote20L, 85_488_000 / 31);

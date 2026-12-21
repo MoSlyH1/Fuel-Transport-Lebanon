@@ -20,10 +20,12 @@ const API = {
   period: require("./api/period"),
   closing: require("./api/closing"),
   refresh: require("./api/refresh"),
+  site: require("./api/site"),
+  admin: require("./api/admin"),
 };
 
-// same page as "/" (the no-ad full-access link) — keep in step with vercel.json
-const REWRITES = { "/fullaccesstopage": "/index.html" };
+// the full-access link and /administrator — read from vercel.json, so they are written in one place only
+const REWRITES = Object.fromEntries((require("./vercel.json").rewrites || []).map((r) => [r.source, r.destination]));
 
 const TYPES = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",

@@ -86,6 +86,7 @@
     try {
       const res = await fetch(`/api/summary${q.toString() ? "?" + q : ""}`, { headers: { Accept: "application/json" } });
       const body = await res.json().catch(() => null);
+      if (body && body.maintenance && window.siteMaintenance) return window.siteMaintenance(body.error);
       if (!res.ok) throw new Error((body && body.error) || `Server error (${res.status})`);
       if (my !== state.seq) return;
       state.data = body;

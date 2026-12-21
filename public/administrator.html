@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Administrator · Transport Lebanon</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0f2a4d">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css?v=10">
+  <link rel="stylesheet" href="/administrator.css?v=1">
+</head>
+<body class="adm">
+  <!-- ================= sign in ================= -->
+  <main class="login" id="login" hidden>
+    <form class="card login-card" id="loginForm">
+      <h1>Transport Lebanon</h1>
+      <p class="muted">Administrator</p>
+      <input type="text" name="username" value="administrator" autocomplete="username" hidden>
+      <label for="password">Password</label>
+      <div class="pw">
+        <input class="date-input" id="password" type="password" autocomplete="current-password" required>
+        <button class="btn" type="button" id="showPw" aria-pressed="false">Show</button>
+      </div>
+      <p class="oct-err small" id="loginError" role="alert" hidden></p>
+      <button class="main-btn" type="submit" id="loginBtn">Sign in</button>
+    </form>
+  </main>
+
+  <!-- ================= administrator ================= -->
+  <div id="panel" hidden>
+    <header class="top">
+      <div class="wrap top-in">
+        <div class="brand"><div><h1>Administrator</h1><p>Transport Lebanon</p></div></div>
+        <div class="adm-links">
+          <a class="btn" href="/" target="_blank" rel="noopener">Open website</a>
+          <button class="btn" type="button" id="logoutBtn">Sign out</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap adm-main">
+      <section class="adm-alert" id="dbAlert" hidden>
+        <h2 id="dbAlertTitle"></h2>
+        <p id="dbAlertText"></p>
+        <ol id="dbSteps">
+          <li>In Vercel, open this project, then <b>Storage</b>.</li>
+          <li>Choose <b>Neon</b> (Postgres), create or pick a database, and connect it to this project.</li>
+          <li>Open <b>Deployments</b> and choose <b>Redeploy</b> on the latest one.</li>
+        </ol>
+      </section>
+
+      <section class="card panel" aria-labelledby="h-upd">
+        <h2 id="h-upd">Fuel prices</h2>
+        <dl class="facts">
+          <div><dt>Latest table</dt><dd id="fTable">—</dd></div>
+          <div><dt>IPT last read</dt><dd id="fChecked">—</dd></div>
+          <div><dt>Daily rate this month</dt><dd id="fRate">—</dd></div>
+        </dl>
+        <button class="main-btn" type="button" id="updateBtn">Update the website now</button>
+        <p class="muted small">Reads IPT and the news websites, adds every missing price table, and saves everything.</p>
+        <ul class="report" id="report" aria-live="polite" hidden></ul>
+      </section>
+
+      <section class="card panel" aria-labelledby="h-man">
+        <h2 id="h-man">Add or correct a price table</h2>
+        <p class="muted small">Use this if the update cannot find a table. What you type here is kept, even if IPT says something else for that date.</p>
+        <form id="priceForm" class="price-form" novalidate>
+          <label>In force from<input class="date-input" id="pDate" type="date" required></label>
+          <label>UNL 95<input class="date-input" id="pUnl95" inputmode="numeric" placeholder="2,123,000" autocomplete="off" required></label>
+          <label>UNL 98<input class="date-input" id="pUnl98" inputmode="numeric" placeholder="Optional" autocomplete="off"></label>
+          <label>Diesel<input class="date-input" id="pDiesel" inputmode="numeric" placeholder="Optional" autocomplete="off"></label>
+          <label>Gas (LPG)<input class="date-input" id="pLpg" inputmode="numeric" placeholder="Optional" autocomplete="off"></label>
+          <button class="main-btn" type="submit">Save price table</button>
+        </form>
+        <div id="gapsBox" hidden>
+          <p class="small">Tuesdays and Fridays with no table. This is normal when the Ministry changed nothing that day. Choose a date to fill it in:</p>
+          <div class="gaps" id="gaps"></div>
+        </div>
+        <div class="table-wrap">
+          <table class="grid">
+            <thead><tr><th>In force from</th><th class="num">UNL 95</th><th class="num">UNL 98</th><th class="num">Diesel</th><th class="num">Gas (LPG)</th><th>Source</th><th></th></tr></thead>
+            <tbody id="tables"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card panel" aria-labelledby="h-mnt">
+        <h2 id="h-mnt">Maintenance</h2>
+        <p id="mState" class="m-state"></p>
+        <label for="mMessage">Message for visitors</label>
+        <textarea class="date-input" id="mMessage" rows="2" maxlength="300"></textarea>
+        <div class="row-btns">
+          <button class="main-btn" type="button" id="mToggle">Turn maintenance on</button>
+          <button class="btn" type="button" id="mSave">Save message</button>
+        </div>
+        <p class="muted small">While it is on, visitors see only the message. You can still open the website while you are signed in.</p>
+      </section>
+
+      <section class="card panel" aria-labelledby="h-lay">
+        <h2 id="h-lay">Page layout</h2>
+        <form id="layoutForm">
+          <fieldset class="layouts">
+            <legend>Arrangement</legend>
+            <label class="lay"><input type="radio" name="layout" value="classic"><span class="mini classic" aria-hidden="true"><i></i><i></i></span><b>Classic</b><small>Side column on the right</small></label>
+            <label class="lay"><input type="radio" name="layout" value="mirrored"><span class="mini mirrored" aria-hidden="true"><i></i><i></i></span><b>Mirrored</b><small>Side column on the left</small></label>
+            <label class="lay"><input type="radio" name="layout" value="single"><span class="mini single" aria-hidden="true"><i></i><i></i></span><b>One column</b><small>Side column goes below</small></label>
+            <label class="lay"><input type="radio" name="layout" value="compact"><span class="mini compact" aria-hidden="true"><i></i><i></i></span><b>Compact</b><small>Less space, no welcome text</small></label>
+          </fieldset>
+          <fieldset class="sections">
+            <legend>Sections to show</legend>
+            <label><input type="checkbox" value="closing"> Closing Day Calculator</label>
+            <label><input type="checkbox" value="trend"> Fuel Price Trend</label>
+            <label><input type="checkbox" value="updates"> Recent Updates</label>
+            <label><input type="checkbox" value="actions"> Quick Actions</label>
+            <label><input type="checkbox" value="average"> Daily Prices and Monthly Average</label>
+            <label><input type="checkbox" value="history"> Fuel Price History</label>
+            <label><input type="checkbox" value="about"> About</label>
+          </fieldset>
+          <button class="main-btn" type="submit">Save layout</button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+  <noscript><p class="wrap">This page needs JavaScript.</p></noscript>
+  <script src="/administrator.js?v=1" defer></script>
+</body>
+</html>
