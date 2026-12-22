@@ -31,7 +31,7 @@ async function waitUp(base) {
 
 test("IPT price is recorded in PostgreSQL, survives a restart, and moves the rate", { skip }, async () => {
   const pg = new (require("pg").Pool)({ connectionString: DB });
-  await pg.query("DROP TABLE IF EXISTS fuel_price_history, fuel_sync");
+  await pg.query("DROP TABLE IF EXISTS fuel_price_history, fuel_sync, site_settings");
 
   // fake IPT: a new table dated 23/10/2026
   const ipt = http.createServer((req, res) => {

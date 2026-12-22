@@ -78,13 +78,21 @@
   }
 
   /* ---------- loading ---------- */
+  // Every request carries the site's version number (?r=). When the administrator changes
+  // something the number goes up, so the request skips the 30-second cache on the server.
+  async function api(path, params = {}) {
+    await (window.siteReady || Promise.resolve());
+    const q = new URLSearchParams({ ...params, ...(window.siteRev ? { r: String(window.siteRev) } : {}) });
+    return fetch(`/api/${path}${q.toString() ? "?" + q : ""}`, { headers: { Accept: "application/json" } });
+  }
+
   async function load({ month = state.month, fresh = false } = {}) {
     const my = ++state.seq;
-    const q = new URLSearchParams();
-    if (month) q.set("month", month);
-    if (fresh) q.set("t", String(Date.now()));
+    const q = {};
+    if (month) q.month = month;
+    if (fresh) q.t = String(Date.now());
     try {
-      const res = await fetch(`/api/summary${q.toString() ? "?" + q : ""}`, { headers: { Accept: "application/json" } });
+      const res = await api("summary", q);
       const body = await res.json().catch(() => null);
       if (body && body.maintenance && window.siteMaintenance) return window.siteMaintenance(body.error);
       if (!res.ok) throw new Error((body && body.error) || `Server error (${res.status})`);
@@ -506,7 +514,7 @@
   async function loadOct(month = state.oct.month) {
     const my = ++state.oct.seq;
     try {
-      const res = await fetch(`/api/period?${new URLSearchParams({ ...(month ? { month } : {}), mode: "new" })}`, { headers: { Accept: "application/json" } });
+      const res = await api("period", { ...(month ? { month } : {}), mode: "new" });
       const body = await res.json().catch(() => null);
       if (!res.ok) throw new Error((body && body.error) || `Server error (${res.status})`);
       if (my !== state.oct.seq) return;
@@ -573,8 +581,7 @@
   async function loadClose(month = state.close.month, day = state.close.day) {
     const my = ++state.close.seq;
     try {
-      const q = new URLSearchParams({ ...(month ? { month } : {}), day: String(day) });
-      const res = await fetch(`/api/closing?${q}`, { headers: { Accept: "application/json" } });
+      const res = await api("closing", { ...(month ? { month } : {}), day: String(day) });
       const body = await res.json().catch(() => null);
       if (!res.ok) throw new Error((body && body.error) || `Server error (${res.status})`);
       if (my !== state.close.seq) return;
@@ -906,6 +913,7 @@
     load(); reloadOct(); reloadClose();
   }
   setInterval(autoRefresh, 5 * 60 * 1000);
+  window.addEventListener("site-changed", () => { load({ fresh: true }); reloadOct(); reloadClose(); }); // the administrator changed something
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible" && state.data && Date.now() - state.loadedAt > 5 * 60 * 1000) autoRefresh();
   });

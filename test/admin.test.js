@@ -70,6 +70,13 @@ for (const DB of [null, process.env.TEST_DATABASE_URL || undefined]) {
       await s.post({ action: "update" }, cookie);
       assert.equal((await s.get("/api/prices")).j.fuels[0].price, 2_201_000);
 
+      // every change adds 1 to the version number that pages use to skip the cache
+      const r0 = (await s.get("/api/site")).j.rev;
+      await s.post({ action: "publish" }, cookie);
+      assert.equal((await s.get("/api/site")).j.rev, r0 + 1);
+      await s.post({ action: "savePrice", date: "2026-12-29", unl95: "2,202,000" }, cookie);
+      assert.equal((await s.get("/api/site")).j.rev, r0 + 2);
+
       // maintenance
       await s.post({ action: "settings", maintenance: true, message: "Back at 5" }, cookie);
       for (const p of ["summary", "prices", "rate", "period", "closing"]) {
@@ -89,9 +96,10 @@ for (const DB of [null, process.env.TEST_DATABASE_URL || undefined]) {
         await s.stop();
         s = await start({ ...env, IPT_URL: "http://127.0.0.1:1/", BACKFILL_FEEDS: "http://127.0.0.1:1/" });
         const site = (await s.get("/api/site", cookie)).j;
-        assert.deepEqual(site, { maintenance: true, message: "Back at 5", layout: "compact", hidden: ["about"], preview: true });
+        assert.equal(typeof site.rev, "number");
+        assert.deepEqual({ ...site, rev: 0 }, { maintenance: true, message: "Back at 5", layout: "compact", hidden: ["about"], rev: 0, preview: true });
         const a = (await s.get("/api/admin", cookie)).j;
-        assert.deepEqual(a.tables.slice(0, 3).map((t) => t.unl95), [2_201_000, 2_190_000, 2_150_000]);
+        assert.deepEqual(a.tables.slice(0, 3).map((t) => t.unl95), [2_202_000, 2_190_000, 2_150_000]);
         const d = await s.post({ action: "deletePrice", date: "2026-12-29" }, cookie);
         assert.equal(d.j.tables[0].date, "2026-12-25");
       }

@@ -11,9 +11,10 @@ const service = require("../lib/service");
 const state = async () => ({ settings: await site.get(), ...(await service.adminState()) });
 
 const ACTIONS = {
-  update: async () => ({ report: await service.fullUpdate() }),
-  savePrice: async (b) => ({ saved: await service.savePrice(b) }),
-  deletePrice: async (b) => ({ deleted: await service.deletePrice(b.date) }),
+  update: async () => { const report = await service.fullUpdate(); await site.bump(); return { report }; },
+  savePrice: async (b) => { const saved = await service.savePrice(b); await site.bump(); return { saved }; },
+  deletePrice: async (b) => { const deleted = await service.deletePrice(b.date); await site.bump(); return { deleted }; },
+  publish: async () => { await site.save({}); return {}; },   // "show everyone now"
   settings: async (b) => {
     await site.save({ maintenance: b.maintenance, message: b.message, layout: b.layout, hidden: b.hidden });
     return {};

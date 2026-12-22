@@ -145,6 +145,8 @@
     }));
   });
 
+  $("publishBtn").addEventListener("click", () => run($("publishBtn"), "", { action: "publish" }, "Done. Visitors get the latest within a minute."));
+
   function edit(t) {
     $("pDate").value = t.date;
     for (const [k, id] of Object.entries(FIELDS)) $(id).value = t[k] == null ? "" : money(t[k]);

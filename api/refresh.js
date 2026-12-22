@@ -1,5 +1,6 @@
 "use strict";
 const service = require("../lib/service");
+const site = require("../lib/site-settings");
 
 // POST /api/refresh — the "Refresh Prices" button
 // GET  /api/refresh — the Vercel daily cron (vercel.json "crons"). Vercel crons ALWAYS send GET,
@@ -18,6 +19,7 @@ module.exports = async (req, res) => {
   }
   try {
     const result = await service.forceRefresh();
+    if (result.status === "updated" || (result.backfilled && result.backfilled.length)) await site.bump(); // new prices: skip the cache
     if (req.method === "GET") console.log("[cron] refresh:", result.status, result.tableDate || "");
     return res.status(200).json(result);
   } catch (e) {
