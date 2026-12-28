@@ -198,7 +198,7 @@
 
     $("eyebrow").textContent = r.legacy ? "Daily Transportation Allowance · old terms"
       : r.mixed ? `Daily Transportation Allowance · from ${shortDay(rule.newRuleStart)}` : "Daily Transportation Allowance";
-    $("unroundedrate").textContent = r.raw != null ? fmt(r.raw) : "—";
+    $("unroundedrate").textContent = r.rawPerDay != null ? fmtX(r.rawPerDay, 2) : "—";
 
     // limits meter (applies to the fuel rate)
     $("meter").hidden = r.legacy;
