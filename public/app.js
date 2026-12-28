@@ -199,7 +199,7 @@
     $("eyebrow").textContent = r.legacy ? "Daily Transportation Allowance · old terms"
       : r.mixed ? `Daily Transportation Allowance · from ${shortDay(rule.newRuleStart)}` : "Daily Transportation Allowance";
     $("rate").textContent = fmt(r.ratePerDay);
-    $("unroundedrate").textContent = fmt(r.raw);
+    $("unroundedrate").textContent = r.raw != null ? fmt(r.raw) : "—";
 
     // limits meter (applies to the fuel rate)
     $("meter").hidden = r.legacy;
@@ -228,7 +228,7 @@
         `${fmtX(r.avgQuote20L)} ÷ ${rule.litresPerQuote}`),
       drow("Daily consumption", `${rule.litresPerDay} litres`),
       drow("Daily amount", `${fmtX(r.rawPerDay, 2)} L.L.`, `${rule.litresPerDay} × ${fmtX(r.avgPerLitre, 2)}`),
-      drow(`Rounded to the nearest thousand`, `${fmt(r.roundedPerDay)} L.L.`, "after multiplying by 5"));
+      drow(`Rounded to the nearest ${fmt(roundTo)} L.L.`, `${fmt(r.roundedPerDay)} L.L.`, `after multiplying by ${rule.litresPerDay}`));
     if (r.clamped) {
       body.append(drow(r.clamped === "min" ? "Raised to the minimum" : "Capped at the maximum",
         `${signed(r.fuelRatePerDay - r.roundedPerDay)} L.L.`));
@@ -240,7 +240,7 @@
     $("rateSub").textContent =
       `Day-by-day average of the official ${rule.fuel} price for ${rangeLabel(r.averagedFrom, r.averagedTo)} ` +
       `(${r.avgDays} day${r.avgDays === 1 ? "" : "s"}, weekends included, ${r.count} price table${r.count === 1 ? "" : "s"} — each price counts for every day it stayed in force), ` +
-      `multiplied by ${rule.litresPerDay} litres per day, rounded to the nearest 1,000 L.L. and kept between ${fmt(rule.minPerDay)} and ${fmt(rule.maxPerDay)} L.L.`;
+      `multiplied by ${rule.litresPerDay} litres per day, rounded to the nearest ${fmt(roundTo)} L.L. and kept between ${fmt(rule.minPerDay)} and ${fmt(rule.maxPerDay)} L.L.`;
   }
 
   /* breakdown rows are rebuilt only when the month changes, so typing keeps focus */
@@ -251,7 +251,7 @@
   }
   function renderBreakdown() {
     const { rate: r, rule } = state.data;
-    const sig = `${r.month}|${r.mixed}|${r.legacy}|${r.ratePerDay}`;
+    const sig = `${r.month}|${r.mixed}|${r.legacy}|${r.ratePerDay}|${r.oldDays ?? ""}|${r.newDays ?? ""}|${r.oldRatePerDay ?? ""}`;
     const tb = $("breakBody");
     if (tb.dataset.sig === sig) return;
     tb.dataset.sig = sig;
@@ -317,10 +317,10 @@
     $("budget").textContent = total == null ? "—" : fmt(total);
     $("budgetSub").textContent = forWho;
 
-    const old = L ? L.days * r.oldRatePerDay * emp : null;
+    const old = L && r.oldRatePerDay != null ? L.days * r.oldRatePerDay * emp : null;
     $("oldLine").textContent = L == null ? "" : r.legacy
       ? `Old terms: ${fmt(state.data.rule.legacyPerDay)} L.L. per day.`
-      : `Under the old terms (${fmt(r.oldRatePerDay)} / day) this would be ${fmt(old)} L.L. — ${signed(total - old)} L.L. now.`;
+      : old != null ? `Under the old terms (${fmt(r.oldRatePerDay)} / day) this would be ${fmt(old)} L.L. — ${signed(total - old)} L.L. now.` : "";
 
     renderOct();
   }
@@ -417,7 +417,11 @@
       ysel.value = years.includes(keep) || keep === "" ? keep : "";
     }
     const year = ysel.value;
-    if (all.length) $("histSpan").textContent = `(${all[0].date.slice(0, 4)} – ${all[all.length - 1].date.slice(0, 4)})`;
+    if (all.length) {
+      const shown = year ? all.filter((t) => t.date.slice(0, 4) === year) : all;
+      if (shown.length) $("histSpan").textContent = `(${shown[0].date.slice(0, 4)} – ${shown[shown.length - 1].date.slice(0, 4)})`;
+      else $("histSpan").textContent = `(${year})`;
+    }
     const h = all;
     const cell = (v, prev) => {
       const td = el("td", { class: "num", text: v != null ? fmt(v) : "—" });
@@ -497,7 +501,7 @@
     rows.push([], ["Official prices", `table of ${prices.tableDate || ""}`], ["Product", "Price (L.L.)", "Unit", "Change"]);
     for (const f of prices.fuels) rows.push([f.name, f.price ?? "", f.unit, f.change ?? ""]);
     const esc = (v) => { const s = String(v ?? ""); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-    const csv = "﻿" + rows.map((row) => row.map(esc).join(",")).join("\r\n");
+    const csv = "\ufeff" + rows.map((row) => row.map(esc).join(",")).join("\r\n");
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
     const a = el("a", { href: url, download: `transport-allowance-${r.month}.csv` });
     document.body.append(a); a.click(); a.remove();
@@ -564,7 +568,7 @@
     // the daily transportation allowance (October only)
     const al = $("octAllowance");
     al.hidden = d.month !== "2026-10";
-    if (!al.hidden) $("octAllowanceVal").textContent = fmt(d.ratePerDay);
+    if (!al.hidden) { const v = $("octAllowanceVal"); if (v) v.textContent = fmt(d.ratePerDay); }
   }
 
   $("octMonth").addEventListener("change", (e) => loadOct(e.target.value));
@@ -760,7 +764,7 @@
   const FUEL_COLS = [["unl95", "UNL 95 (per 20 L)", "UNL 95 change"], ["unl98", "UNL 98 (per 20 L)", "UNL 98 change"],
     ["diesel", "Diesel (per 20 L)", "Diesel change"], ["lpg", "Gas LPG (per 10 kg)", "Gas LPG change"]];
   const excelDate = (iso) => { const [y, m, d] = part(iso); return (Date.UTC(y, m - 1, d) - Date.UTC(1899, 11, 30)) / 86_400_000; };
-  const isoToday = () => state.data ? state.data.today : new Date().toISOString().slice(0, 10);
+  const isoToday = () => (state.data && state.data.today) || new Date().toISOString().slice(0, 10);
   const addDaysIso = (iso, n) => { const [y, m, d] = part(iso); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); };
 
   function exportRange() {
@@ -843,7 +847,7 @@
       [S(`× ${d.rule.litresPerDay} litres per day`), null, null, null, null, N(d.rawPerDay, DEC3)],
       [S(`Rounded to the nearest ${fmt(d.roundTo)}`), null, null, null, null, N(d.roundedPerDay)],
       [S("Daily transportation allowance (L.L.)", BOLD), null, null, null, null, N(d.ratePerDay, BOLD)]);
-    for (const t of d.ignored) rows.push([S(`Not counted — published ${dayLabel(t.date)} (after the closing day)`), null, null, null, null, N(t.unl95)]);
+    for (const t of (d.ignored || [])) rows.push([S(`Not counted — published ${dayLabel(t.date)} (after the closing day)`), null, null, null, null, N(t.unl95)]);
     const blob = xlsx.sheet(`Closing ${d.closing}`,
       ["From", "To", "Price used", "UNL 95 (per 20 L)", "Days", "Price × days"], rows, [14, 14, 34, 18, 9, 18],
       { styles: [PRICE, PRICE, PRICE, PRICE, PRICE, PRICE], filter: false });
